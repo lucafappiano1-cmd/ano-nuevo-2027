@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "ano-nuevo-2027.vercel.app" }],
+      "destination": "https://anonuevo.vercel.app/:path*",
+      "permanent": true
+    }
+  ]
+}
