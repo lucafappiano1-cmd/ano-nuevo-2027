@@ -28,7 +28,7 @@
       yourTime: "{d} h, tu hora", empty: "No hay países que coincidan.", flagOf: "Bandera de {n}",
       fesTitle: "Cómo se festeja en el mundo", fesLead: "Una costumbre por región, cada una con la fuente de donde sale el dato.",
       curTitle: "Datos para la sobremesa", curLead: "Cosas raras que pasan cuando el mundo se pone de acuerdo en la fecha, pero no en la hora.",
-      source: "Fuente: {s}", madeBy: "Hecha por", rights: "Todos los derechos reservados",
+      source: "Fuente: {s}", photo: "Foto: {a} ({l})", madeBy: "Hecha por", rights: "Todos los derechos reservados",
       footTz: "Las horas se calculan en tu navegador con las zonas horarias oficiales (IANA).",
       footCredits: "Banderas: flag-icons (licencia MIT). Lista de países: mledoze/countries (licencia ODbL).",
       happy: "¡Feliz {y}, {n}!", copied: "Link copiado. ¡Compartilo!", copyFail: "Copiá el link desde la barra del navegador.",
@@ -54,7 +54,7 @@
       yourTime: "{d}, your time", empty: "No countries match.", flagOf: "Flag of {n}",
       fesTitle: "How the world celebrates", fesLead: "One custom per region, each with the source it comes from.",
       curTitle: "Fun facts for the party", curLead: "Odd things that happen when the world agrees on the date, but not on the time.",
-      source: "Source: {s}", madeBy: "Made by", rights: "All rights reserved",
+      source: "Source: {s}", photo: "Photo: {a} ({l})", madeBy: "Made by", rights: "All rights reserved",
       footTz: "Times are calculated in your browser using the official time zones (IANA).",
       footCredits: "Flags: flag-icons (MIT license). Country list: mledoze/countries (ODbL license).",
       happy: "Happy {y}, {n}!", copied: "Link copied. Share it!", copyFail: "Copy the link from your browser's address bar.",
@@ -237,12 +237,26 @@
 
   // ---------- Festejos y curiosidades ----------
   const pintarTextos = () => {
-    const fe = lang === "es" ? window.FESTEJOS : window.FESTEJOS.map((f, i) => ({ ...f, ...window.FESTEJOS_EN[i] }));
-    $("fgrid").innerHTML = fe.map(f => `<article class="fcard">
+    const fe = (lang === "es" ? window.FESTEJOS : window.FESTEJOS.map((f, i) => ({ ...f, ...window.FESTEJOS_EN[i] })))
+      .map((f, i) => ({ ...f, foto: (window.FOTOS_FESTEJOS || [])[i] }));
+    // Foto arriba de la tarjeta con su crédito (autor y licencia) enlazado a la página de Commons.
+    const foto = (ph, copia) => {
+      if (!ph) return `<div class="foto vacia" aria-hidden="true"></div>`;
+      const lic = lang === "en" && ph.lic === "Dominio público" ? "Public domain" : ph.lic;
+      const lugar = ph.lugar ? ph.lugar[lang] + " · " : "";
+      return `<figure class="foto"><img src="${esc(ph.src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+        <figcaption><a href="${esc(ph.pagina)}" target="_blank" rel="noopener"${copia ? ' tabindex="-1"' : ""}>${esc(lugar + t("photo", { a: ph.autor, l: lic }))}</a></figcaption></figure>`;
+    };
+    // Carrusel en dos filas que se mueven en sentidos opuestos. Cada fila va duplicada para que el loop no tenga cortes;
+    // la copia queda oculta para lectores de pantalla y fuera del orden de tabulación.
+    const tarjeta = (f, copia) => `<article class="fcard"${copia ? ' aria-hidden="true"' : ""}>${foto(f.foto, copia)}
       <p class="reg">${esc(f.region)}</p><h3>${esc(f.titulo)}</h3><p>${esc(f.texto)}</p>
-      <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(t("source", { s: f.fuente }))}</a></article>`).join("");
+      <a href="${esc(f.url)}" target="_blank" rel="noopener"${copia ? ' tabindex="-1"' : ""}>${esc(t("source", { s: f.fuente }))}</a></article>`;
+    const mitad = Math.ceil(fe.length / 2);
+    const fila = (items, inv) => `<div class="fila${inv ? " inv" : ""}">${items.map(f => tarjeta(f, false)).join("")}${quieto ? "" : items.map(f => tarjeta(f, true)).join("")}</div>`;
+    $("fgrid").innerHTML = fila(fe.slice(0, mitad), false) + fila(fe.slice(mitad), true);
     const cu = lang === "es" ? window.CURIOSIDADES : window.CURIOSIDADES.map((c, i) => ({ ...c, ...window.CURIOSIDADES_EN[i] }));
-    $("cgrid").innerHTML = cu.map(c => `<article class="ccard">
+    $("cgrid").innerHTML = cu.map((c, i) => `<article class="ccard">${foto((window.FOTOS_CURIOSIDADES || [])[i], false)}
       <h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>
       ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t("source", { s: c.fuente }))}</a>` : ""}</article>`).join("");
   };

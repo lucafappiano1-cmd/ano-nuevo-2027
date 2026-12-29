@@ -375,3 +375,37 @@ window.CIUDADES_EN = {
   "Auckland y Wellington": "Auckland and Wellington", "Lisboa": "Lisbon", "Moscú": "Moscow", "Kiev": "Kyiv",
   "Washington y Nueva York": "Washington and New York", "Los Ángeles": "Los Angeles", "Hawái": "Hawaii"
 };
+
+// Fotos de Wikimedia Commons, en el mismo orden que FESTEJOS y CURIOSIDADES (null = sin foto).
+// Cada una con su autor y licencia, como piden las licencias Creative Commons.
+(() => {
+  const T = "https://thumb.wikimedia.org/wikipedia/commons/thumb/";
+  const C = "https://commons.wikimedia.org/wiki/File:";
+  const f = (src, archivo, autor, lic) => ({ src, pagina: C + archivo, autor, lic });
+  window.FOTOS_FESTEJOS = [
+    f(T + "3/35/Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg/960px-Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg", "Sydney_habour_bridge_%26_opera_house_fireworks_new_year_eve_2008.jpg", "Linh_rOm", "CC BY 2.0"),
+    f(T + "2/25/Betsuin_Joya_no_Kane_December_2022.jpg/960px-Betsuin_Joya_no_Kane_December_2022.jpg", "Betsuin_Joya_no_Kane_December_2022.jpg", "AdJHu", "CC BY-SA 4.0"),
+    f("https://upload.wikimedia.org/wikipedia/commons/5/55/Red_lanterns%2C_Spring_Festival%2C_Ditan_Park_Beijing.JPG", "Red_lanterns,_Spring_Festival,_Ditan_Park_Beijing.JPG", "Paul Louis", "CC BY-SA 3.0"),
+    null,
+    f(T + "7/70/HaftSin-Iran.jpg/960px-HaftSin-Iran.jpg", "HaftSin-Iran.jpg", "Babak Habibi", "Dominio público"),
+    f(T + "2/26/Spasskaya_Tower_clock.jpg/960px-Spasskaya_Tower_clock.jpg", "Spasskaya_Tower_clock.jpg", "Michael Bridgen", "CC BY-SA 2.0"),
+    f(T + "f/fb/Doce_uvas_de_Nochevieja.jpg/960px-Doce_uvas_de_Nochevieja.jpg", "Doce_uvas_de_Nochevieja.jpg", "Lobo", "Dominio público"),
+    f(T + "5/5b/CopenhagenNYE.jpg/960px-CopenhagenNYE.jpg", "CopenhagenNYE.jpg", "Stig Nygaard", "CC BY 2.0"),
+    f(T + "4/4b/Edinburgh_Hogmanay_2013-14.JPG/960px-Edinburgh_Hogmanay_2013-14.JPG", "Edinburgh_Hogmanay_2013-14.JPG", "Northmetpit", "CC BY-SA 3.0"),
+    f(T + "0/05/Ethiopian_New_Year.jpg/960px-Ethiopian_New_Year.jpg", "Ethiopian_New_Year.jpg", "Nati Tad", "CC BY-SA 4.0"),
+    f(T + "b/b9/Fireworks_in_Rio_de_Janeiro_-_Copacabana_-_Brazil_-_2012.JPG/960px-Fireworks_in_Rio_de_Janeiro_-_Copacabana_-_Brazil_-_2012.JPG", "Fireworks_in_Rio_de_Janeiro_-_Copacabana_-_Brazil_-_2012.JPG", "Alex Rio Brazil", "CC BY-SA 3.0"),
+    f(T + "5/51/Monigotes_de_fin_de_a%C3%B1o_en_Cuenca%2C_Ecuador.jpg/960px-Monigotes_de_fin_de_a%C3%B1o_en_Cuenca%2C_Ecuador.jpg", "Monigotes_de_fin_de_a%C3%B1o_en_Cuenca,_Ecuador.jpg", "Martin.vascovinueza", "CC BY-SA 4.0"),
+    f(T + "6/6f/Fin_de_a%C3%B1o_-_Tira_de_papelitos.jpg/960px-Fin_de_a%C3%B1o_-_Tira_de_papelitos.jpg", "Fin_de_a%C3%B1o_-_Tira_de_papelitos.jpg", "Banfield", "CC BY-SA 2.5 AR"),
+    f(T + "4/42/Times_Square_New_Year%27s_Eve_Ball_2009.jpg/960px-Times_Square_New_Year%27s_Eve_Ball_2009.jpg", "Times_Square_New_Year%27s_Eve_Ball_2009.jpg", "SimonPix", "CC BY 2.0")
+  ];
+  // La foto de Colombia es de monigotes en Cuenca, Ecuador: el crédito lo aclara.
+  window.FOTOS_FESTEJOS[11].lugar = { es: "Cuenca, Ecuador", en: "Cuenca, Ecuador" };
+  window.FOTOS_CURIOSIDADES = [
+    f(T + "1/10/Kiritimati_or_Christmas_Island_%2814190109048%29.jpg/960px-Kiritimati_or_Christmas_Island_%2814190109048%29.jpg", "Kiritimati_or_Christmas_Island_(14190109048).jpg", "Calvin Smith", "CC BY 2.0"),
+    null,
+    f(T + "a/a6/PagoPago_Harbor_NPS.jpg/960px-PagoPago_Harbor_NPS.jpg", "PagoPago_Harbor_NPS.jpg", "Tavita Togia, NPS", "Dominio público"),
+    f(T + "8/8d/Ghanta_Ghar_Kathmandu_%28Clock_Tower%29.jpg/960px-Ghanta_Ghar_Kathmandu_%28Clock_Tower%29.jpg", "Ghanta_Ghar_Kathmandu_(Clock_Tower).jpg", "shansubba", "CC BY-SA 4.0")
+  ];
+  window.FOTOS_CURIOSIDADES[2].lugar = { es: "Pago Pago, Samoa Americana", en: "Pago Pago, American Samoa" };
+  window.FOTOS_CURIOSIDADES[3].lugar = { es: "Katmandú, Nepal", en: "Kathmandu, Nepal" };
+})();
