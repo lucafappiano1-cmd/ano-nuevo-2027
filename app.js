@@ -235,6 +235,38 @@
     });
   }
 
+  // ---------- Velocidad del carrusel ----------
+  // Normalmente va al doble de velocidad; con el mouse encima (o el foco del teclado) baja
+  // de a poco a la velocidad base. Se cambia el ritmo de la animación sin cortarla, así no salta.
+  const RAPIDO = 2, LENTO = 1;
+  let objetivo = RAPIDO, ritmo = RAPIDO, rafVel = 0;
+  const aplicarRitmo = () => {
+    for (const a of document.getAnimations ? document.getAnimations() : []) {
+      if (a.animationName === "desliza") a.playbackRate = ritmo;
+    }
+  };
+  const velocidadCarrusel = (inmediato) => {
+    if (inmediato) { ritmo = objetivo; aplicarRitmo(); return; }
+    cancelAnimationFrame(rafVel);
+    const paso = () => {
+      ritmo += (objetivo - ritmo) * 0.12;
+      if (Math.abs(objetivo - ritmo) < 0.01) ritmo = objetivo;
+      aplicarRitmo();
+      if (ritmo !== objetivo) rafVel = requestAnimationFrame(paso);
+    };
+    rafVel = requestAnimationFrame(paso);
+  };
+  {
+    const car = $("fgrid");
+    const lento = () => { objetivo = LENTO; velocidadCarrusel(); };
+    let encima = false;
+    const rapido = () => { if (!encima && !car.contains(document.activeElement)) { objetivo = RAPIDO; velocidadCarrusel(); } };
+    car.addEventListener("mouseenter", () => { encima = true; lento(); });
+    car.addEventListener("mouseleave", () => { encima = false; rapido(); });
+    car.addEventListener("focusin", lento);
+    car.addEventListener("focusout", () => setTimeout(rapido, 0));
+  }
+
   // ---------- Festejos y curiosidades ----------
   const pintarTextos = () => {
     const fe = (lang === "es" ? window.FESTEJOS : window.FESTEJOS.map((f, i) => ({ ...f, ...window.FESTEJOS_EN[i] })))
@@ -255,6 +287,7 @@
     const mitad = Math.ceil(fe.length / 2);
     const fila = (items, inv) => `<div class="fila${inv ? " inv" : ""}">${items.map(f => tarjeta(f, false)).join("")}${quieto ? "" : items.map(f => tarjeta(f, true)).join("")}</div>`;
     $("fgrid").innerHTML = fila(fe.slice(0, mitad), false) + fila(fe.slice(mitad), true);
+    velocidadCarrusel(true);
     const cu = lang === "es" ? window.CURIOSIDADES : window.CURIOSIDADES.map((c, i) => ({ ...c, ...window.CURIOSIDADES_EN[i] }));
     $("cgrid").innerHTML = cu.map((c, i) => `<article class="ccard">${foto((window.FOTOS_CURIOSIDADES || [])[i], false)}
       <h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>

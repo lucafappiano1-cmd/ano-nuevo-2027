@@ -106,7 +106,7 @@ section{padding:64px 0}
 .fila{display:flex;gap:14px;width:max-content;animation:desliza 80s linear infinite}
 .fila.inv{animation-direction:reverse}
 .fila .fcard{width:320px;flex:none}
-.carrusel:hover .fila,.carrusel:focus-within .fila{animation-play-state:paused}
+/* La velocidad la maneja app.js: rápida normalmente, más lenta con el mouse encima. */
 @keyframes desliza{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 7px))}}
 .fcard{background:rgba(7,6,14,.92);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column}
 .fcard .reg{color:var(--gold);font-size:14px;margin:0 0 10px}
