@@ -271,7 +271,7 @@ footer p{margin:0}
   <div class="wrap">
     <p data-t="footTz">Las horas se calculan en tu navegador con las zonas horarias oficiales (IANA).</p>
     <p data-t="footCredits">Banderas: flag-icons (licencia MIT). Lista de países: mledoze/countries (licencia ODbL).</p>
-    <p>© 2026 · <span data-t="rights">Todos los derechos reservados</span> · <span data-t="madeBy">Hecha por</span> <a href="https://guevstudio.com" target="_blank" rel="noopener">Güev Studio</a></p>
+    <p>© <span id="anio-copy">2026</span> · <span data-t="rights">Todos los derechos reservados</span> · <span data-t="madeBy">Hecha por</span> <a href="https://guevstudio.com" target="_blank" rel="noopener">Güev Studio</a></p>
   </div>
 </footer>
 
@@ -281,5 +281,6 @@ footer p{margin:0}
 
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script>document.getElementById("anio-copy").textContent=new Date().getFullYear()</script>
 </body>
 </html>

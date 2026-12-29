@@ -114,7 +114,12 @@
     const s = Math.max(0, Math.floor(ms / 1000));
     return { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
   };
-  const reloj = ms => { const p = partes(ms); return pad(p.d * 24 + p.h) + ":" + pad(p.m) + ":" + pad(p.s); };
+  // Hasta 99 horas se muestra HH:MM:SS; más lejos (el resto del año) se agregan los días: "245 d 10:20:05".
+  const reloj = ms => {
+    const p = partes(ms), hh = p.d * 24 + p.h;
+    if (hh < 100) return pad(hh) + ":" + pad(p.m) + ":" + pad(p.s);
+    return p.d + " d " + pad(p.h) + ":" + pad(p.m) + ":" + pad(p.s);
+  };
 
   // ---------- Datos calculados ----------
   const lista = PAISES.map((p, i) => ({ ...p, i, t: medianoche(p.tz), off: offset(p.tz, Date.UTC(ANIO, 0, 1)) }));

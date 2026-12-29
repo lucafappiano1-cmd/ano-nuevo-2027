@@ -1,7 +1,15 @@
 // Datos de la web. Las zonas horarias son IANA: el navegador calcula la hora.
 // Países: miembros de la ONU más Vaticano, Palestina, Kosovo, Taiwán y Samoa Americana.
 // En países con varias zonas se usa la ciudad indicada. lat: latitud aproximada para el mapa.
-window.ANIO = 2027;
+// El año se calcula solo: la web cuenta hasta el próximo 1 de enero. Después de que el
+// último país (UTC−12) termina su 1 de enero, pasa al año siguiente. Respeta ?ahora= para probar.
+window.ANIO = (() => {
+  const q = new URLSearchParams(location.search).get("ahora");
+  let t = q ? Date.parse(q) : NaN;
+  if (isNaN(t)) t = Date.now();
+  const y = new Date(t).getUTCFullYear();
+  return t < Date.UTC(y, 0, 2, 12) ? y : y + 1;
+})();
 
 window.PAISES = [
   {"code":"af","nombre":"Afganistán","en":"Afghanistan","ciudad":"","tz":"Asia/Kabul","lat":34.5},
@@ -409,3 +417,14 @@ window.CIUDADES_EN = {
   window.FOTOS_CURIOSIDADES[2].lugar = { es: "Pago Pago, Samoa Americana", en: "Pago Pago, American Samoa" };
   window.FOTOS_CURIOSIDADES[3].lugar = { es: "Katmandú, Nepal", en: "Kathmandu, Nepal" };
 })();
+
+// China: la fecha del Año Nuevo lunar cambia cada año. Solo 2027 tiene la fecha cargada;
+// para otros años se muestra un texto general (agregá el año nuevo acá con su fuente).
+if (window.ANIO !== 2027) {
+  window.FESTEJOS[2] = { ...window.FESTEJOS[2],
+    texto: "El 1 de enero es feriado, pero el festejo grande es el Año Nuevo lunar, que cae entre el 21 de enero y el 20 de febrero según el año.",
+    fuente: "Wikipedia: Chinese New Year",
+    url: "https://en.wikipedia.org/wiki/Chinese_New_Year" };
+  window.FESTEJOS_EN[2] = { ...window.FESTEJOS_EN[2],
+    texto: "January 1 is a holiday, but the big celebration is Lunar New Year, which falls between January 21 and February 20 depending on the year." };
+}
