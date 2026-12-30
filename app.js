@@ -13,7 +13,7 @@
       kicker: "El Año Nuevo, país por país", h1: "El <em>{y}</em> da la vuelta al mundo",
       sub: "Empieza en una isla del Pacífico y termina 25 horas después, del otro lado de la línea de cambio de fecha. Mirá cuánto le falta a cada país.",
       mineLeft: "Para tu Año Nuevo faltan", mineDone: "¡Feliz {y}! Tu zona ya lo recibió.", mineNone: "No pudimos leer tu zona horaria.",
-      days: "días", hours: "horas", minutes: "minutos", seconds: "segundos",
+      days: "días", hours: "horas", minutes: "minutos", seconds: "segundos", day: "día", hour: "hora", minute: "minuto", second: "segundo",
       pick: "Elegí un país", pickPh: "Buscá un país", pickAria: "Elegir el país de la cuenta regresiva",
       already: "¡Ya es {y}!", whenAt: "{d} h, en tu hora", whenThere: "Allá ya son las {h} del 1 de enero",
       nextup: "Después llega a {n}, en {c}", nextupFirst: "Primero en recibir el año: {n}, en {c}", allDone: "Todo el mundo ya está en {y}.",
@@ -39,7 +39,7 @@
       kicker: "New Year, country by country", h1: "<em>{y}</em> travels around the world",
       sub: "It starts on a Pacific island and ends 25 hours later, on the other side of the International Date Line. See how long each country has left.",
       mineLeft: "Time left until your New Year", mineDone: "Happy {y}! Your time zone is already there.", mineNone: "We couldn't read your time zone.",
-      days: "days", hours: "hours", minutes: "minutes", seconds: "seconds",
+      days: "days", hours: "hours", minutes: "minutes", seconds: "seconds", day: "day", hour: "hour", minute: "minute", second: "second",
       pick: "Pick a country", pickPh: "Search for a country", pickAria: "Choose the country for the countdown",
       already: "It's {y}!", whenAt: "{d}, your time", whenThere: "It's already {h} on January 1 there",
       nextup: "Next up: {n}, in {c}", nextupFirst: "First to ring in the year: {n}, in {c}", allDone: "The whole world is in {y} now.",
@@ -188,7 +188,13 @@
     const mc = $("mine-clock");
     if (miT !== null && miT > now) {
       const p = partes(miT - now);
-      for (const k of ["d", "h", "m", "s"]) mc.querySelector(`[data-k="${k}"]`).textContent = k === "d" ? p[k] : pad(p[k]);
+      const nombres = { d: ["day", "days"], h: ["hour", "hours"], m: ["minute", "minutes"], s: ["second", "seconds"] };
+      for (const k of ["d", "h", "m", "s"]) {
+        const el = mc.querySelector(`[data-k="${k}"]`);
+        el.textContent = k === "d" ? p[k] : pad(p[k]);
+        // "1 día" en singular, el resto en plural.
+        if (el.nextElementSibling) el.nextElementSibling.textContent = t(nombres[k][p[k] === 1 ? 0 : 1]);
+      }
       $("mine-lbl").textContent = t("mineLeft");
       mc.style.display = "";
     } else {
