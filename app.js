@@ -347,12 +347,16 @@
     s += `<g id="noche"></g><g id="puntos"></g>`;
     svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
     svg.innerHTML = s;
+    puntosMapa = [];
+    tipIdx = -1;
+    ocultarTip();
     const usados = [];
     let pts = "";
     for (const p of lista) {
       const px = x(p.off / H) + ((p.i * 37) % 9 - 4) * 0.6, py = y(p.lat ?? 0);
       const et = p.code === "us" ? ciudad(p) : nombre(p);
-      pts += `<g class="pt" data-m="${p.t}"><circle cx="${px}" cy="${py}" r="6" fill="#5b4a26" opacity=".35"/><circle cx="${px}" cy="${py}" r="2.6" fill="#cfc6b4"/><title>${esc(etiqueta(p))}</title></g>`;
+      pts += `<g class="pt" data-m="${p.t}"><circle cx="${px}" cy="${py}" r="6" fill="#5b4a26" opacity=".35"/><circle cx="${px}" cy="${py}" r="2.6" fill="#cfc6b4"/></g>`;
+      puntosMapa.push({ x: px, y: py, p });
       if (!p.mapa) continue;
       const lw = et.length * 6.4 + 8;
       const lx = px + 8 + lw > W - 4 ? px - 8 - lw : px + 8;
@@ -365,6 +369,54 @@
     svg.querySelector("#puntos").innerHTML = pts;
     actualizarMapa();
   };
+
+  // Nombre del país al pasar el mouse (o tocar) un punto del mapa
+  let puntosMapa = [], tipIdx = -1;
+  const tip = document.createElement("div");
+  tip.className = "mtip";
+  tip.setAttribute("aria-hidden", "true");
+  svg.parentNode.appendChild(tip);
+  const marcar = (i, on) => {
+    const g = svg.querySelectorAll("#puntos .pt")[i];
+    if (!g) return;
+    const c = g.querySelectorAll("circle");
+    c[0].setAttribute("r", on ? 10 : 6);
+    c[0].setAttribute("opacity", on ? ".6" : ".35");
+    c[1].setAttribute("r", on ? 4 : 2.6);
+  };
+  const ocultarTip = () => {
+    tip.classList.remove("on");
+    svg.classList.remove("sobre");
+    if (tipIdx >= 0) marcar(tipIdx, false);
+    tipIdx = -1;
+  };
+  const mostrarTip = i => {
+    const { x, y, p } = puntosMapa[i];
+    if (i !== tipIdx) {
+      if (tipIdx >= 0) marcar(tipIdx, false);
+      tipIdx = i;
+      marcar(i, true);
+      const ya = ahora() >= p.t;
+      tip.innerHTML = `<img src="banderas/${esc(p.code)}.svg" alt=""><div><b>${esc(etiqueta(p))}</b><span>${esc(ya ? t("already", { y: ANIO }) : t("yourTime", { d: cuando(p.t) }))}</span></div>`;
+    }
+    svg.classList.add("sobre");
+    tip.classList.add("on");
+    const box = svg.parentNode, bw = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+    const sr = svg.getBoundingClientRect(), br = box.getBoundingClientRect();
+    const cx = sr.left - br.left - box.clientLeft + x, cy = sr.top - br.top - box.clientTop + y;
+    tip.style.left = Math.max(6, Math.min(bw - tw - 6, cx - tw / 2)) + "px";
+    tip.style.top = (cy - th - 14 < 0 ? cy + 16 : cy - th - 14) + "px";
+  };
+  const buscarPunto = e => {
+    const r = svg.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = -1, bd = 14 * 14;
+    puntosMapa.forEach((q, i) => { const d = (q.x - mx) ** 2 + (q.y - my) ** 2; if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) mostrarTip(best); else ocultarTip();
+  };
+  svg.addEventListener("pointermove", buscarPunto);
+  svg.addEventListener("pointerdown", buscarPunto);
+  svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") ocultarTip(); });
+  document.addEventListener("pointerdown", e => { if (!svg.contains(e.target)) ocultarTip(); });
   const mapaObs = new ResizeObserver(dibujarMapa);
 
   // ---------- Idioma ----------
